@@ -1,0 +1,58 @@
+{
+  "title": "L'enfant qui ne marchait pas",
+  "subtitle": "Soundiata Keïta",
+  "voice": "fr_FR-tom-medium",
+  "length_scale": 1.08,
+  "scenes": [
+    {
+      "id": "s1",
+      "draw": "crawlingChild",
+      "narration": "On l'appelait l'enfant qui rampe. Personne ne savait qu'il allait fonder un empire.",
+      "camera": { "from": [1.0, 0, 0], "to": [1.35, 0, -120] }
+    },
+    {
+      "id": "s2",
+      "draw": "mockedVillage",
+      "narration": "Au Mandé, il y a huit cents ans, le petit Soundiata, fils de Sogolon, ne pouvait pas marcher. Le village se moquait de lui, et de sa mère.",
+      "camera": { "from": [1.15, 60, 0], "to": [1.15, -60, 0] }
+    },
+    {
+      "id": "s3",
+      "draw": "ironRod",
+      "narration": "Un jour, une femme humilia Sogolon. Alors Soundiata fit apporter une barre de fer.",
+      "camera": { "from": [1.25, 0, 220], "to": [1.05, 0, -40] }
+    },
+    {
+      "id": "s4",
+      "draw": "standsUp",
+      "narration": "La barre plia. Mais lui... se leva.",
+      "camera": { "from": [1.0, 0, 40], "to": [1.18, 0, -60] },
+      "shake": true
+    },
+    {
+      "id": "s5",
+      "draw": "sorcererKing",
+      "narration": "Des années d'exil plus tard, le Mandé l'appela à l'aide. Le roi sorcier Soumaoro Kanté écrasait le pays.",
+      "camera": { "from": [1.0, 0, 0], "to": [1.3, 0, -90] }
+    },
+    {
+      "id": "s6",
+      "draw": "armyKirina",
+      "narration": "En douze cent trente-cinq, à Kirina, Soundiata revint avec une armée. Face à lui, la magie de Soumaoro.",
+      "camera": { "from": [1.0, 0, 0], "to": [1.22, 0, 40] }
+    },
+    {
+      "id": "s7",
+      "draw": "arrow",
+      "narration": "Une flèche, portant un ergot de coq blanc, brisa son pouvoir. Soumaoro disparut.",
+      "camera": { "from": [1.1, 0, 0], "to": [1.1, 0, 0] }
+    },
+    {
+      "id": "s8",
+      "draw": "mansa",
+      "narration": "Soundiata devint Mansa, le roi des rois. L'Empire du Mali était né. Abonne-toi : la prochaine fois, Kankou Moussa.",
+      "camera": { "from": [1.35, 0, -140], "to": [1.0, 0, 0] }
+    }
+  ],
+  "end_card": "Partie 2 : Kankou Moussa"
+}

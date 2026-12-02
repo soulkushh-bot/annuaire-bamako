@@ -1,0 +1,104 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+  svg { position: absolute; inset: 0; }
+  #grain { position: absolute; inset: 0; mix-blend-mode: multiply; opacity: .28; pointer-events: none; }
+  #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(10,4,2,.55) 100%); }
+  #black { position: absolute; inset: 0; background: #000; opacity: 0; }
+  .cap { position: absolute; left: 60px; right: 60px; top: 1430px; text-align: center;
+         font: 900 76px/1.12 "Inter", sans-serif; color: #fff; letter-spacing: -1px;
+         -webkit-text-stroke: 14px #120a06; paint-order: stroke fill; text-transform: uppercase; }
+  .cap span { display: inline-block; margin: 0 10px; transition: none; }
+  .cap span.on { color: #ffd23f; transform: scale(1.08); }
+  #title { position: absolute; left: 50px; right: 50px; top: 230px; text-align: center; color: #fff; opacity: 0;
+           -webkit-text-stroke: 12px #120a06; paint-order: stroke fill; }
+  #title .k { font: 800 46px/1.1 "Inter", sans-serif; color: #ffd23f; letter-spacing: 6px; text-transform: uppercase; }
+  #title .t { font: 900 96px/1.02 "Inter", sans-serif; letter-spacing: -2px; text-transform: uppercase; margin-top: 14px; }
+  #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0;
+         background: radial-gradient(circle at 50% 50%, #3a1a10, #0d0604); color: #fff; text-align: center; }
+  #end .a { font: 800 50px "Inter", sans-serif; color: #ffd23f; letter-spacing: 5px; text-transform: uppercase; }
+  #end .b { font: 900 104px/1.02 "Inter", sans-serif; margin: 24px 60px; text-transform: uppercase; letter-spacing: -2px; }
+  #end .c { font: 700 46px "Inter", sans-serif; opacity: .85; }
+</style></head>
+<body><div id="root">
+  <svg id="stage" viewBox="0 0 1080 1920" width="1080" height="1920"></svg>
+  <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+  <div id="vignette"></div>
+  <div id="title"></div>
+  <div class="cap" id="cap"></div>
+  <div id="end"></div>
+  <div id="black"></div>
+</div>
+<script>/*__LIB__*/</script>
+<script>/*__SCENES__*/</script>
+<script>
+const TL = /*__TIMELINE__*/null;
+const C = window.Cartoon;
+const svg = document.getElementById("stage");
+const cap = document.getElementById("cap");
+const titleEl = document.getElementById("title");
+const endEl = document.getElementById("end");
+const black = document.getElementById("black");
+
+// Grain papier : bruit fixe, calculé une seule fois.
+(function () {
+  const c = document.getElementById("grain"), g = c.getContext("2d"), im = g.createImageData(c.width, c.height);
+  let s = 12345;
+  for (let i = 0; i < im.data.length; i += 4) {
+    s = (s * 1103515245 + 12345) & 0x7fffffff;
+    const v = 170 + (s % 86);
+    im.data[i] = v; im.data[i + 1] = v * .96; im.data[i + 2] = v * .9; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+})();
+
+titleEl.innerHTML = `<div class="k">${TL.subtitle}</div><div class="t">${TL.title}</div>`;
+const endParts = (TL.end_card || "").split(":");
+endEl.innerHTML = `<div class="a">${(endParts[0] || "").trim()}</div><div class="b">${(endParts[1] || "").trim()}</div><div class="c">Abonne-toi pour la suite</div>`;
+
+function sceneAt(t) {
+  const sc = TL.scenes;
+  for (let i = sc.length - 1; i >= 0; i--) if (t >= sc[i].start) return sc[i];
+  return sc[0];
+}
+
+// Sous-titres : groupes de 3 mots maximum, mot courant en jaune.
+function captions(sc, t) {
+  const ws = sc.words;
+  let cur = -1;
+  for (let i = 0; i < ws.length; i++) if (t >= ws[i].t) cur = i;
+  if (cur < 0) return "";
+  const groups = []; let g = [];
+  ws.forEach((w, i) => { g.push(i); if (g.length === 3 || /[.!?,:;…]$/.test(w.w)) { groups.push(g); g = []; } });
+  if (g.length) groups.push(g);
+  const grp = groups.find(gr => gr.includes(cur)) || [];
+  return grp.map(i => `<span class="${i === cur ? "on" : ""}">${ws[i].w.replace(/[,.;:]$/, "")}</span>`).join(" ");
+}
+
+window.renderAt = function (T) {
+  const lastEnd = TL.scenes[TL.scenes.length - 1].start + TL.scenes[TL.scenes.length - 1].dur;
+  const sc = sceneAt(Math.min(T, lastEnd - 0.001));
+  const t = Math.min(T, lastEnd - 0.001) - sc.start, d = sc.dur, k = C.clamp(t / d);
+  const cam = sc.camera || { from: [1, 0, 0], to: [1, 0, 0] };
+  const e = C.ease(k);
+  let z = C.lerp(cam.from[0], cam.to[0], e), dx = C.lerp(cam.from[1], cam.to[1], e), dy = C.lerp(cam.from[2], cam.to[2], e);
+  if (sc.shake) { const s = Math.max(0, 1 - Math.abs(t - 1.6) / 1.2) * 14; dx += Math.sin(t * 61) * s; dy += Math.cos(t * 47) * s; }
+  const body = window.SCENES[sc.draw](t, d);
+  svg.innerHTML = C.defs() + `<g transform="translate(${540 + dx} ${960 + dy}) scale(${z}) translate(-540 -960)">${body}</g>`;
+  cap.innerHTML = T < lastEnd ? captions(sc, T) : "";
+  // Titre d'accroche pendant la 1re scène
+  const first = TL.scenes[0];
+  titleEl.style.opacity = T < first.start + first.dur - .4 ? C.clamp(Math.min((T - .2) / .4, (first.start + first.dur - .4 - T) / .4)) : 0;
+  // Carte de fin
+  endEl.style.opacity = C.clamp((T - lastEnd) / .35);
+  // Petit fondu au noir entre les scènes + au tout début / à la fin
+  const toEdge = Math.min(t, d - t);
+  // ⚠ Après la dernière scène (carte de fin), pas de fondu de scène : sinon tout reste noir.
+  let b = T >= lastEnd ? 0 : C.clamp(1 - toEdge / .18) * .85;
+  if (T < .25) b = 1 - T / .25;
+  if (T > TL.total - .4) b = C.clamp((T - (TL.total - .4)) / .4);
+  black.style.opacity = b;
+};
+</script></body></html>
